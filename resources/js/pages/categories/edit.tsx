@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import { useState } from "react";
 
 type Category = {
@@ -32,6 +32,7 @@ export default function CategoriesEdit() {
 
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto">
+      <Head title="ক্যাটাগরিসমূহ" />
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Edit Category</h1>
         <p className="text-gray-600">Update category information</p>

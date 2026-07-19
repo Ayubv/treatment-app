@@ -23,7 +23,7 @@ export default function Index() {
                 <p className="text-gray-500">
                     Total: {news.meta.total}
                 </p>
-                <Link href="http://localhost:8000/api/v1/books" className="btn btn-primary">
+                <Link href="http://127.0.0.1:8000/api/v1/books" className="btn btn-primary">
                    http://localhost:8000/api/v1/books
                 </Link>
             </div>

@@ -13,41 +13,41 @@ class TreatmentController extends Controller
     public function index()
     {
 
+        if ($response = $this->authorizePermission('treatments.view')) {
+            return $response;
+        }
 
-    $userId = Auth::id();
-    $treatments = Treatment::where('user_id', $userId)->latest()->paginate(10);
+        $userId = Auth::id();
+        $treatments = Treatment::where('user_id', $userId)->latest()->paginate(10);
         return Inertia::render('treatments/index', [
             'treatments' => $treatments,
         ]);
     }
 
-  public function create()
-{
-    return Inertia::render('treatments/create', [
-        'diseases' => Disease::select(
-            'id',
-            
-            'name',
-            'slug',
-            'category',
-            'causes',
-            'advice'
-        )->get(),
-    ]);
-    
-}
+    public function create()
+    {
+        return Inertia::render('treatments/create', [
+            'diseases' => Disease::select(
+                'id',
+
+                'name',
+                'slug',
+                'category',
+                'causes',
+                'advice'
+            )->get(),
+        ]);
+    }
 
     public function store(StoreTreatmentRequest $request)
     {
         Treatment::create([
-        ...$request->validated(),
-        'user_id' => Auth::id(),
-    ]);
+            ...$request->validated(),
+            'user_id' => Auth::id(),
+        ]);
 
-    return redirect()->route('treatments.index')
-        ->with('success', 'Treatment created successfully.');
-
-
+        return redirect()->route('treatments.index')
+            ->with('success', 'Treatment created successfully.');
     }
 
     public function show(Treatment $treatment)

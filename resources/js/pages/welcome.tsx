@@ -1,7 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
-import { useState } from 'react';
+
+import { Menu, HeartPulse, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+import { TypeAnimation } from 'react-type-animation';
+
+import { store } from '@/actions/App/Http/Controllers/ContactController';
 
 export default function Home() {
     // Interactive States
@@ -9,12 +15,45 @@ export default function Home() {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(
         null,
     );
+    const [showDocumentation, setShowDocumentation] = useState(false);
+
+    const [mobileMenu, setMobileMenu] = useState(false);
+
+    const scrollToSection = (id: string) => {
+        document.getElementById(id)?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    };
+
     const [subscribeEmail, setSubscribeEmail] = useState('');
-    const [contactForm, setContactForm] = useState({
+
+    const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
         message: '',
     });
+
+    const { flash } = usePage<{
+        flash: {
+            success?: string;
+            error?: string;
+        };
+    }>().props;
+
+    const [showSuccess, setShowSuccess] = useState(!!flash.success);
+
+    useEffect(() => {
+        if (flash.success) {
+            setShowSuccess(true);
+
+            const timer = setTimeout(() => {
+                setShowSuccess(false);
+            }, 1000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [flash.success]);
 
     // Global Section Dynamic Variant Orchestration
     const sectionVariants: Variants = {
@@ -39,173 +78,279 @@ export default function Home() {
         },
     };
 
-    // Static Data Matrices
-    const diseaseCategories = [
-        { id: 'viral', name: '🦠 Viral Diseases' },
-        { id: 'bacterial', name: '🧫 Bacterial Diseases' },
-        { id: 'parasitic', name: '🪱 Parasitic Diseases' },
-        { id: 'metabolic', name: '⚡ Metabolic Diseases' },
-        { id: 'reproductive', name: '🧬 Reproductive Diseases' },
-        { id: 'toxicological', name: '☠️ Toxicological Diseases' },
-    ];
-
-    const featuredDiseases = [
-        {
-            name: 'Foot and Mouth Disease',
-            category: 'viral',
-            symptoms: ['Fever', 'Weakness', 'Appetite Loss'],
-            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30',
-        },
-        {
-            name: 'Anthrax',
-            category: 'bacterial',
-            symptoms: ['Fever', 'Weakness', 'High Mortality'],
-            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30',
-        },
-        {
-            name: 'Mastitis',
-            category: 'bacterial',
-            symptoms: ['Swelling', 'Low Milk', 'Fever'],
-            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30',
-        },
-    ];
-
-    const filteredDiseases = featuredDiseases.filter((disease) => {
-        const matchesCategory = selectedCategory
-            ? disease.category === selectedCategory
-            : true;
-        const matchesSearch =
-            disease.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            disease.symptoms.some((s) =>
-                s.toLowerCase().includes(searchQuery.toLowerCase()),
-            );
-
-        return matchesCategory && matchesSearch;
-    });
-
     return (
         <>
             <Head title="Livestock Health Management System" />
 
-            <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 selection:bg-emerald-200">
+            <div
+                className="fixed-top min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 selection:bg-emerald-200"
+                id="home"
+            >
                 {/* NAVBAR */}
                 <motion.header
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="sticky top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur-md"
+                    className="fixed top-0 left-0 z-50 w-full border-b border-slate-200 bg-white/90 backdrop-blur-lg"
                 >
                     <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
                         <Link
                             href="/"
                             className="flex items-center gap-2 text-xl font-bold text-emerald-700"
                         >
-                            🐄 Livestock Care
-                        </Link>
-                        <nav className="hidden gap-6 font-medium text-slate-600 md:flex">
-                            {['Home', 'Diseases', 'Treatments', 'Contact'].map(
-                                (item) => (
-                                    <Link
-                                        key={item}
-                                        href={
-                                            item === 'Home'
-                                                ? '/'
-                                                : `/${item.toLowerCase()}`
-                                        }
-                                        className="relative transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-emerald-600 after:transition-all hover:text-emerald-600 hover:after:w-full"
-                                    >
-                                        {item}
-                                    </Link>
-                                ),
-                            )}
-                        </nav>
-                    </div>
-                </motion.header>
+                            <motion.div
+                                animate={{
+                                    scale: [1, 1.2, 1, 1.15, 1],
+                                }}
+                                transition={{
+                                    duration: 2.5,
+                                    repeat: Infinity,
+                                    ease: 'easeInOut',
+                                }}
+                            >
+                                <HeartPulse className="h-8 w-8 text-green-500" />
+                            </motion.div>
 
-                {/* HERO SECTION */}
-                <section className="relative overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-600 text-white">
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent opacity-40" />
-                    <div className="relative z-10 mx-auto max-w-7xl px-6 py-28">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{
-                                duration: 0.8,
-                                ease: [0.25, 1, 0.5, 1],
-                            }}
-                            className="max-w-3xl"
+                            <span>Livestock Care</span>
+                        </Link>
+                        {/* Desktop Menu */}
+                        <nav className="hidden items-center gap-8 font-medium text-slate-700 lg:flex">
+                            <button
+                                onClick={() => scrollToSection('home')}
+                                className="transition hover:text-emerald-600"
+                            >
+                                Home
+                            </button>
+
+                            <Link
+                                href="/login"
+                                className="transition hover:text-emerald-600"
+                            >
+                                Diseases
+                            </Link>
+
+                            <Link
+                                href="/login"
+                                className="transition hover:text-emerald-600"
+                            >
+                                Treatments
+                            </Link>
+
+                            <button
+                                onClick={() => scrollToSection('contact')}
+                                className="transition hover:text-emerald-600"
+                            >
+                                Contact
+                            </button>
+                        </nav>
+                        {/* Mobile Button */}
+                        <button
+                            onClick={() => setMobileMenu(!mobileMenu)}
+                            className="rounded-lg p-2 lg:hidden"
                         >
-                            <h1 className="mb-6 text-5xl font-black tracking-tight md:text-6xl">
-                                Livestock Health Management System
-                            </h1>
-                            <p className="mb-8 max-w-2xl text-lg text-emerald-100/90">
-                                Monitor diseases instantly, accurately parse
-                                structural symptoms, and sustainably improve
-                                production yield.
-                            </p>
-                            <div className="flex flex-wrap gap-4">
-                                <Link
-                                    href="/diseases"
-                                    className="rounded-xl bg-white px-6 py-3 font-semibold text-emerald-700 shadow-md transition-all hover:bg-emerald-50 hover:shadow-lg active:scale-95"
+                            {mobileMenu ? <X size={28} /> : <Menu size={28} />}
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu */}
+
+                    {mobileMenu && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            className="border-t bg-white shadow-lg lg:hidden"
+                        >
+                            <div className="space-y-2 p-6">
+                                <button
+                                    onClick={() => {
+                                        scrollToSection('home');
+                                        setMobileMenu(false);
+                                    }}
+                                    className="block w-full rounded-lg px-4 py-3 text-left hover:bg-emerald-50"
                                 >
-                                    Browse Diseases
-                                </Link>
+                                    Home
+                                </button>
+
                                 <Link
-                                    href="/treatments"
-                                    className="rounded-xl border-2 border-white/80 px-6 py-3 font-semibold text-white transition-all hover:bg-white/10 active:scale-95"
+                                    href="/login"
+                                    className="block rounded-lg px-4 py-3 hover:bg-emerald-50"
+                                >
+                                    Diseases
+                                </Link>
+
+                                <Link
+                                    href="/login"
+                                    className="block rounded-lg px-4 py-3 hover:bg-emerald-50"
                                 >
                                     Treatments
                                 </Link>
+
+                                <button
+                                    onClick={() => {
+                                        scrollToSection('contact');
+                                        setMobileMenu(false);
+                                    }}
+                                    className="block w-full rounded-lg px-4 py-3 text-left hover:bg-emerald-50"
+                                >
+                                    Contact
+                                </button>
                             </div>
                         </motion.div>
+                    )}
+                </motion.header>
+
+                {/* HERO SECTION */}
+                <section className="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-700 text-white">
+                    {/* Background Effect */}
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,.15),transparent_55%)]"></div>
+
+                    <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 md:grid-cols-2">
+                        {/* LEFT CONTENT */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -50 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.8 }}
+                        >
+                            <h4 className="mt-6 text-xl leading-tight font-black text-yellow-300 md:text-2xl">
+                                <TypeAnimation
+                                    sequence={[
+                                        'Livestock Health',
+                                        2000,
+                                        'Animal Healthcare',
+                                        2000,
+                                        'Veterinary Management',
+                                        2000,
+                                        'Smart Livestock Care',
+                                        2000,
+                                    ]}
+                                    wrapper="span"
+                                    speed={40}
+                                    repeat={Infinity}
+                                    className="block"
+                                />
+                            </h4>
+                            <p className="mt-6 max-w-xl text-lg leading-8 text-emerald-100">
+                                Modern livestock healthcare platform that helps
+                                farmers, veterinarians and researchers diagnose
+                                diseases, manage treatments, monitor animal
+                                health and improve farm productivity.
+                            </p>
+
+                            <div className="mt-10 flex flex-wrap gap-4">
+                                <button
+                                    onClick={() => setShowDocumentation(true)}
+                                    className="rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-emerald-700"
+                                >
+                                    📄 See Documentation
+                                </button>
+                            </div>
+
+                            {/* Statistics */}
+                            <div className="mt-12 grid grid-cols-3 gap-6">
+                                <div>
+                                    <h2 className="text-3xl font-bold text-yellow-300">
+                                        500+
+                                    </h2>
+                                    <p className="text-sm text-emerald-100">
+                                        Diseases
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-3xl font-bold text-yellow-300">
+                                        1000+
+                                    </h2>
+                                    <p className="text-sm text-emerald-100">
+                                        Treatments
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-3xl font-bold text-yellow-300">
+                                        24/7
+                                    </h2>
+                                    <p className="text-sm text-emerald-100">
+                                        Support
+                                    </p>
+                                </div>
+                            </div>
+                        </motion.div>
+
+                        {/* RIGHT IMAGE */}
+                        <div className="relative flex items-center justify-center">
+                            {/* Outer Rotating Ring */}
+                            <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{
+                                    duration: 40,
+                                    repeat: Infinity,
+                                    ease: 'linear',
+                                }}
+                                className="absolute h-[390px] w-[390px] rounded-full border-2 border-dashed border-white/40"
+                            />
+
+                            {/* Inner Rotating Ring */}
+                            <motion.div
+                                animate={{ rotate: -360 }}
+                                transition={{
+                                    duration: 25,
+                                    repeat: Infinity,
+                                    ease: 'linear',
+                                }}
+                                className="absolute h-[350px] w-[350px] rounded-full border border-emerald-300/40"
+                            />
+
+                            {/* Glow */}
+                            <div className="absolute h-[320px] w-[320px] rounded-full bg-emerald-400/20 blur-3xl"></div>
+
+                            {/* Floating Image */}
+                            <motion.img
+                                src="/images/gramN1.jpg"
+                                alt="Livestock Management"
+                                animate={{
+                                    y: [0, -12, 0],
+                                    scale: [1, 1.02, 1],
+                                }}
+                                transition={{
+                                    duration: 10,
+                                    repeat: Infinity,
+                                    ease: 'easeInOut',
+                                }}
+                                className="relative z-20 h-[320px] w-[320px] rounded-full object-cover shadow-2xl"
+                            />
+
+                            {/* Orbit Dot 1 */}
+                            <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{
+                                    duration: 20,
+                                    repeat: Infinity,
+                                    ease: 'linear',
+                                }}
+                                className="absolute h-[390px] w-[390px]"
+                            >
+                                <div className="absolute top-0 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-yellow-400 shadow-lg"></div>
+                            </motion.div>
+
+                            {/* Orbit Dot 2 */}
+                            <motion.div
+                                animate={{ rotate: -360 }}
+                                transition={{
+                                    duration: 28,
+                                    repeat: Infinity,
+                                    ease: 'linear',
+                                }}
+                                className="absolute h-[350px] w-[350px]"
+                            >
+                                <div className="absolute bottom-0 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-blue-400 shadow-lg"></div>
+                            </motion.div>
+                        </div>
                     </div>
                 </section>
 
-                {/* SEARCH & CONTROL COMPONENT */}
-                <section className="relative z-20 mx-auto -mt-10 max-w-7xl px-6">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.2, duration: 0.5 }}
-                        className="rounded-3xl border border-slate-100 bg-white p-5 shadow-xl md:p-6"
-                    >
-                        <div className="flex flex-col items-center justify-between gap-5 lg:flex-row">
-                            <div className="w-full lg:w-1/3">
-                                <input
-                                    type="text"
-                                    placeholder="🔍 Search symptoms or diseases..."
-                                    value={searchQuery}
-                                    onChange={(e) =>
-                                        setSearchQuery(e.target.value)
-                                    }
-                                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none"
-                                />
-                            </div>
-                            <div className="flex w-full flex-wrap justify-start gap-2 lg:w-2/3 lg:justify-end">
-                                <button
-                                    onClick={() => setSelectedCategory(null)}
-                                    className={`rounded-xl px-4 py-2.5 text-xs font-bold tracking-wide transition-all ${!selectedCategory ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                                >
-                                    All Categories
-                                </button>
-                                {diseaseCategories.map((cat) => (
-                                    <button
-                                        key={cat.id}
-                                        onClick={() =>
-                                            setSelectedCategory(cat.id)
-                                        }
-                                        className={`rounded-xl px-4 py-2.5 text-xs font-bold tracking-wide transition-all ${selectedCategory === cat.id ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-                                    >
-                                        {cat.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </motion.div>
-                </section>
-
                 {/* VETERINARY SPECIALISTS */}
-                <section className="overflow-hidden py-24">
+                <section className="overflow-hidden bg-gradient-to-b from-white to-emerald-50 py-24">
                     <div className="mx-auto max-w-7xl px-6">
                         <motion.div
                             variants={sectionVariants}
@@ -220,18 +365,21 @@ export default function Home() {
                             >
                                 Expert Team
                             </motion.span>
+
                             <motion.h2
                                 variants={itemVariants}
                                 className="mt-4 text-4xl font-black tracking-tight text-slate-900"
                             >
                                 Meet Our Veterinary Specialists
                             </motion.h2>
+
                             <motion.p
                                 variants={itemVariants}
                                 className="mx-auto mt-3 max-w-2xl text-slate-500"
                             >
                                 Experienced livestock veterinarians dedicated to
-                                animal health and farm productivity.
+                                livestock health, disease prevention and farm
+                                productivity.
                             </motion.p>
                         </motion.div>
 
@@ -239,29 +387,29 @@ export default function Home() {
                             variants={sectionVariants}
                             initial="hidden"
                             whileInView="visible"
-                            viewport={{ once: true, margin: '-50px' }}
-                            className="grid gap-8 md:grid-cols-2 xl:grid-cols-4"
+                            viewport={{ once: true }}
+                            className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
                         >
                             {[
                                 {
                                     name: 'Dr. Ahmed Hassan',
                                     role: 'Livestock Specialist',
-                                    image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2',
+                                    image: '/images/spe1.jpg',
                                 },
                                 {
                                     name: 'Dr. Sarah Khan',
-                                    role: 'Disease Expert',
-                                    image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f',
+                                    role: 'Disease Specialist',
+                                    image: '/images/spe2.jpg',
                                 },
                                 {
                                     name: 'Dr. Rahman',
                                     role: 'Surgery Specialist',
-                                    image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d',
+                                    image: '/images/spe3.jpg',
                                 },
                                 {
                                     name: 'Dr. Karim',
                                     role: 'Nutrition Specialist',
-                                    image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d',
+                                    image: '/images/spe4.jpg',
                                 },
                             ].map((doctor) => (
                                 <motion.div
@@ -269,34 +417,50 @@ export default function Home() {
                                     variants={itemVariants}
                                     whileHover={{
                                         y: -10,
-                                        transition: {
-                                            duration: 0.3,
-                                            ease: 'easeOut',
-                                        },
+                                        scale: 1.02,
                                     }}
-                                    className="group overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-md"
+                                    transition={{ duration: 0.3 }}
+                                    className="group overflow-hidden rounded-3xl bg-white shadow-lg transition-all hover:shadow-2xl"
                                 >
-                                    <div className="relative h-72 overflow-hidden">
+                                    <div className="relative overflow-hidden">
                                         <img
                                             src={doctor.image}
                                             alt={doctor.name}
-                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            className="h-72 w-full object-cover transition duration-500 group-hover:scale-110"
                                         />
+
+                                        {/* Overlay */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                                     </div>
-                                    <div className="relative z-10 bg-white p-6 text-center">
+
+                                    <div className="p-6 text-center">
                                         <h3 className="text-xl font-bold text-slate-800">
                                             {doctor.name}
                                         </h3>
-                                        <p className="mt-1 text-sm font-semibold text-emerald-600">
+
+                                        <p className="mt-2 text-sm font-semibold text-emerald-600">
                                             {doctor.role}
                                         </p>
+
+                                        <div className="mt-4 flex justify-center gap-2">
+                                            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                                                10+ Years
+                                            </span>
+
+                                            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
+                                                Veterinary
+                                            </span>
+                                        </div>
+
+                                        <button className="mt-6 w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white transition hover:bg-emerald-700">
+                                            View Profile
+                                        </button>
                                     </div>
                                 </motion.div>
                             ))}
                         </motion.div>
                     </div>
                 </section>
-
                 {/* STATS SECTION */}
                 <section className="mx-auto max-w-7xl px-6 py-6">
                     <motion.div
@@ -308,9 +472,9 @@ export default function Home() {
                     >
                         {[
                             ['500+', 'Diseases'],
-                            ['100+', 'Treatments'],
-                            ['1000+', 'Farmers'],
-                            ['24/7', 'Support'],
+                            ['5000+', 'Symptoms'],
+                            ['15000+', 'Treatments'],
+                            ['1000+', 'Doctors'],
                         ].map(([value, label]) => (
                             <motion.div
                                 key={label}
@@ -361,84 +525,174 @@ export default function Home() {
                         </AnimatePresence>
                     </motion.div>
 
-                    <motion.div layout className="grid gap-8 md:grid-cols-3">
+                    <motion.div
+                        layout
+                        className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
+                    >
                         <AnimatePresence mode="popLayout">
-                            {filteredDiseases.map((item) => (
-                                <motion.div
-                                    layout
-                                    initial={{ opacity: 0, scale: 0.92, y: 20 }}
-                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.92, y: 10 }}
-                                    transition={{
-                                        duration: 0.4,
-                                        ease: 'easeInOut',
-                                    }}
-                                    key={item.name}
-                                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
-                                >
-                                    <div>
-                                        <div className="relative h-48 overflow-hidden">
-                                            <img
-                                                src={item.img}
-                                                alt={item.name}
-                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-103"
-                                            />
-                                        </div>
-                                        <div className="p-6">
-                                            <span className="mb-3 inline-block rounded-md bg-emerald-50 px-2.5 py-1 text-[10px] font-bold tracking-wider text-emerald-700 uppercase">
-                                                {item.category} Vector
-                                            </span>
-                                            <h3 className="text-xl font-bold tracking-tight text-slate-800">
-                                                {item.name}
-                                            </h3>
-                                            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-                                                {item.symptoms.map(
-                                                    (symptom) => (
-                                                        <li
-                                                            key={symptom}
-                                                            className="flex items-center gap-2"
-                                                        >
-                                                            <span className="rounded bg-emerald-50 px-1 text-xs font-bold text-emerald-500">
-                                                                ✓
-                                                            </span>{' '}
-                                                            {symptom}
-                                                        </li>
-                                                    ),
-                                                )}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div className="p-6 pt-0">
-                                        <Link
-                                            href="/diseases"
-                                            className="block rounded-xl border bg-slate-50 py-3 text-center text-xs font-bold text-slate-700 transition-colors hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
-                                        >
-                                            View Diagnostic Protocols
-                                        </Link>
-                                    </div>
-                                </motion.div>
-                            ))}
+                            <motion.div
+                                key=""
+                                layout
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                whileHover={{ y: -8 }}
+                                transition={{ duration: 0.4 }}
+                                className="group overflow-hidden rounded-3xl bg-white shadow-lg transition-all hover:shadow-2xl"
+                            >
+                                <div className="relative overflow-hidden">
+                                    <img
+                                        src="images/fea1.png"
+                                        alt="Foot and Mouth Disease"
+                                        className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
+                                    />
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                </div>
+
+                                <div className="p-6">
+                                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"></span>
+
+                                    <h4 className="mt-4 text-sm font-bold text-slate-800">
+                                        Tuberculosis (গবাদি পশুর যক্ষ্মা)
+                                    </h4>
+
+                                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                                        Tuberculosis (গবাদি পশুর যক্ষ্মা) একটি
+                                        ব্যাকটেরিয়াজনিত দীর্ঘস্থায়ী সংক্রামক
+                                        রোগ, যা প্রধানত Mycobacterium bovis
+                                        ব্যাকটেরিয়ার কারণে হয়। এটি গরু, মহিষসহ
+                                        অন্যান্য প্রাণী এবং মানুষের মধ্যেও
+                                        সংক্রমিত হতে পারে (Zoonotic disease)।
+                                    </p>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+
+                        <AnimatePresence mode="popLayout">
+                            <motion.div
+                                key=""
+                                layout
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                whileHover={{ y: -8 }}
+                                transition={{ duration: 0.4 }}
+                                className="group overflow-hidden rounded-3xl bg-white shadow-lg transition-all hover:shadow-2xl"
+                            >
+                                <div className="relative overflow-hidden">
+                                    <img
+                                        src="images/fea2.png"
+                                        alt="Tuberculosis"
+                                        className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
+                                    />
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                </div>
+
+                                <div className="p-6">
+                                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"></span>
+
+                                    <h4 className="mt-4 text-sm font-bold text-slate-800">
+                                        Milk Fever (মিল্ক ফিভার / দুধ জ্বর)
+                                    </h4>
+
+                                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                                        Milk Fever (মিল্ক ফিভার / দুধ জ্বর) হলো
+                                        গরুদের একটি সাধারণ রোগ যা সাধারণত জন্মের
+                                        পর বা দুধ দেওয়ার সময় ঘটে। এটি
+                                        ক্যালসিয়ামের অভাবের কারণে হয়, যা গরুর
+                                        শরীরে গুরুত্বপূর্ণ। এই রোগটি দ্রুত
+                                        চিকিৎসা না করলে গরুর জীবন হুমকির মধ্যে
+                                        পড়তে পারে।
+                                    </p>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+                        <AnimatePresence mode="popLayout">
+                            <motion.div
+                                key=""
+                                layout
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                whileHover={{ y: -8 }}
+                                transition={{ duration: 0.4 }}
+                                className="group overflow-hidden rounded-3xl bg-white shadow-lg transition-all hover:shadow-2xl"
+                            >
+                                <div className="relative overflow-hidden">
+                                    <img
+                                        src="images/fea3.png"
+                                        alt="Foot and Mouth Disease"
+                                        className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
+                                    />
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                </div>
+
+                                <div className="p-6">
+                                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"></span>
+
+                                    <h4 className="mt-4 text-sm font-bold text-slate-800">
+                                        Lumpy Skin Disease (LSD) (লাম্পি স্কিন
+                                        ডিজিজ)
+                                    </h4>
+
+                                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                                        Lumpy Skin Disease (LSD) (লাম্পি স্কিন
+                                        ডিজিজ) হলো গরুদের একটি সংক্রামক রোগ যা
+                                        সাধারণত গরুর শরীরে লাম্পি বা গাঁটের মতো
+                                        ফোলা সৃষ্টি করে। এটি সাধারণত ভাইরাসের
+                                        কারণে হয় এবং এটি গরুর দেহে ত্বকের উপর
+                                        লালচে বা বাদামী রঙের ফোলা সৃষ্টি করে। এই
+                                        রোগটি দ্রুত চিকিৎসা না করলে গরুর জীবন
+                                        হুমকির মধ্যে পড়তে পারে।
+                                    </p>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+
+                        <AnimatePresence mode="popLayout">
+                            <motion.div
+                                key=""
+                                layout
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                whileHover={{ y: -8 }}
+                                transition={{ duration: 0.4 }}
+                                className="group overflow-hidden rounded-3xl bg-white shadow-lg transition-all hover:shadow-2xl"
+                            >
+                                <div className="relative overflow-hidden">
+                                    <img
+                                        src="images/fea2.png"
+                                        alt="Tuberculosis"
+                                        className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
+                                    />
+
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                </div>
+
+                                <div className="p-6">
+                                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"></span>
+
+                                    <h4 className="mt-4 text-sm font-bold text-slate-800">
+                                        Ketosis (কিটোসিস / Acetonemia)
+                                    </h4>
+
+                                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                                        Ketosis (কিটোসিস / Acetonemia) হলো
+                                        গরুদের একটি সাধারণ রোগ যা সাধারণত দুধ
+                                        দেওয়ার সময় ঘটে। এটি গরুর শরীরে কিটোন
+                                        বডির অতিরিক্ত উৎপাদনের কারণে হয়, যা
+                                        গরুর শরীরের শক্তি ব্যবহারের প্রক্রিয়ায়
+                                        সমস্যা সৃষ্টি করে। এই রোগটি দ্রুত
+                                        চিকিৎসা না করলে গরুর জীবন হুমকির মধ্যে
+                                        পড়তে পারে।
+                                    </p>
+                                </div>
+                            </motion.div>
                         </AnimatePresence>
                     </motion.div>
-
-                    <AnimatePresence>
-                        {filteredDiseases.length === 0 && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="rounded-2xl border border-dashed border-slate-200 bg-white py-16 text-center"
-                            >
-                                <p className="font-medium text-slate-400">
-                                    No diagnostic files found matching current
-                                    parameter constraints.
-                                </p>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
                 </section>
 
-                {/* COMMON SYMPTOMS BUTTONS */}
+                {/* COMMON SYMTOMS BUTTONS */}
                 <section className="border-y border-slate-200/60 bg-slate-100 py-20">
                     <div className="mx-auto max-w-7xl px-6">
                         <motion.div
@@ -513,44 +767,74 @@ export default function Home() {
                         viewport={{ once: true }}
                         className="grid gap-8 md:grid-cols-3"
                     >
-                        {[
-                            {
-                                name: 'Cow',
-                                img: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a',
-                            },
-                            {
-                                name: 'Goat',
-                                img: 'https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d',
-                            },
-                            {
-                                name: 'Sheep',
-                                img: 'https://images.unsplash.com/photo-1484557985045-edf25e08da73',
-                            },
-                        ].map((animal) => (
-                            <motion.div
-                                key={animal.name}
-                                variants={itemVariants}
-                                whileHover={{ y: -8 }}
-                                onClick={() => setSearchQuery(animal.name)}
-                                className="group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
-                            >
-                                <div className="relative h-64 w-full overflow-hidden">
-                                    <img
-                                        src={animal.img}
-                                        alt={animal.name}
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                </div>
-                                <div className="p-6 text-center">
-                                    <h3 className="text-xl font-bold text-slate-800">
-                                        {animal.name} Profile
-                                    </h3>
-                                    <span className="mt-1 inline-block text-[10px] font-bold tracking-widest text-emerald-600 uppercase">
-                                        Configure System Care Sheets
-                                    </span>
-                                </div>
-                            </motion.div>
-                        ))}
+                        <motion.div
+                            key=""
+                            variants={itemVariants}
+                            whileHover={{ y: -8 }}
+                            className="group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
+                        >
+                            <div className="relative h-64 w-full overflow-hidden">
+                                <img
+                                    src="images/aniq.jpg"
+                                    alt=""
+                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                            </div>
+                            <div className="p-6 text-center">
+                                <h3 className="text-xl font-bold text-slate-800">
+                                    Profile
+                                </h3>
+                                <span className="mt-1 inline-block text-[10px] font-bold tracking-widest text-emerald-600 uppercase">
+                                    Configure System Care Sheets
+                                </span>
+                            </div>
+                        </motion.div>
+
+                        <motion.div
+                            key=""
+                            variants={itemVariants}
+                            whileHover={{ y: -8 }}
+                            className="group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
+                        >
+                            <div className="relative h-64 w-full overflow-hidden">
+                                <img
+                                    src="images/ani3.jpg"
+                                    alt=""
+                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                            </div>
+                            <div className="p-6 text-center">
+                                <h3 className="text-xl font-bold text-slate-800">
+                                    Profile
+                                </h3>
+                                <span className="mt-1 inline-block text-[10px] font-bold tracking-widest text-emerald-600 uppercase">
+                                    Configure System Care Sheets
+                                </span>
+                            </div>
+                        </motion.div>
+
+                        <motion.div
+                            key=""
+                            variants={itemVariants}
+                            whileHover={{ y: -8 }}
+                            className="group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
+                        >
+                            <div className="relative h-64 w-full overflow-hidden">
+                                <img
+                                    src="images/ani2.jpg"
+                                    alt=""
+                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                            </div>
+                            <div className="p-6 text-center">
+                                <h3 className="text-xl font-bold text-slate-800">
+                                    Profile
+                                </h3>
+                                <span className="mt-1 inline-block text-[10px] font-bold tracking-widest text-emerald-600 uppercase">
+                                    Configure System Care Sheets
+                                </span>
+                            </div>
+                        </motion.div>
                     </motion.div>
                 </section>
 
@@ -608,7 +892,7 @@ export default function Home() {
                 </section>
 
                 {/* CONTACT INTAKE FORM */}
-                <section className="mx-auto max-w-2xl px-6 py-24">
+                <section className="mx-auto max-w-2xl px-6 py-24" id="contact">
                     <motion.div
                         variants={sectionVariants}
                         initial="hidden"
@@ -628,74 +912,138 @@ export default function Home() {
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
-                                alert('Message sent!');
-                                setContactForm({
-                                    name: '',
-                                    email: '',
-                                    message: '',
+
+                                post(store().url, {
+                                    preserveScroll: true,
+                                    onSuccess: () => {
+                                        reset();
+                                    },
                                 });
                             }}
                             className="space-y-5 rounded-3xl border border-slate-100 bg-white p-6 shadow-xl md:p-10"
                         >
                             <div>
+                                {/* success message */}
+                                <AnimatePresence>
+                                    {showSuccess && flash.success && (
+                                        <motion.div
+                                            initial={{
+                                                opacity: 0,
+                                                y: -30,
+                                                scale: 0.95,
+                                            }}
+                                            animate={{
+                                                opacity: 1,
+                                                y: 0,
+                                                scale: 1,
+                                            }}
+                                            exit={{
+                                                opacity: 0,
+                                                y: -30,
+                                                scale: 0.95,
+                                            }}
+                                            transition={{ duration: 0.4 }}
+                                            className="fixed top-6 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 rounded-xl border border-green-200 bg-green-100 px-6 py-4 shadow-2xl"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <svg
+                                                    className="h-6 w-6 text-green-600"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M5 13l4 4L19 7"
+                                                    />
+                                                </svg>
+
+                                                <p className="font-medium text-green-700">
+                                                    {flash.success}
+                                                </p>
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+
                                 <label className="mb-1.5 block text-xs font-bold tracking-wider text-slate-400 uppercase">
                                     Full Name
                                 </label>
+
                                 <input
                                     required
                                     type="text"
-                                    value={contactForm.name}
+                                    value={data.name}
                                     onChange={(e) =>
-                                        setContactForm({
-                                            ...contactForm,
-                                            name: e.target.value,
-                                        })
+                                        setData('name', e.target.value)
                                     }
-                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none"
+                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm"
                                     placeholder="John Doe"
                                 />
+
+                                {errors.name && (
+                                    <p className="mt-1 text-sm text-red-500">
+                                        {errors.name}
+                                    </p>
+                                )}
                             </div>
+
                             <div>
                                 <label className="mb-1.5 block text-xs font-bold tracking-wider text-slate-400 uppercase">
                                     Secure Email
                                 </label>
+
                                 <input
                                     required
                                     type="email"
-                                    value={contactForm.email}
+                                    value={data.email}
                                     onChange={(e) =>
-                                        setContactForm({
-                                            ...contactForm,
-                                            email: e.target.value,
-                                        })
+                                        setData('email', e.target.value)
                                     }
-                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none"
-                                    placeholder="john@farm-cloud.com"
+                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm"
+                                    placeholder="john@example.com"
                                 />
+
+                                {errors.email && (
+                                    <p className="mt-1 text-sm text-red-500">
+                                        {errors.email}
+                                    </p>
+                                )}
                             </div>
+
                             <div>
                                 <label className="mb-1.5 block text-xs font-bold tracking-wider text-slate-400 uppercase">
-                                    Symptomatic Description / Message
+                                    Message
                                 </label>
+
                                 <textarea
                                     required
                                     rows={4}
-                                    value={contactForm.message}
+                                    value={data.message}
                                     onChange={(e) =>
-                                        setContactForm({
-                                            ...contactForm,
-                                            message: e.target.value,
-                                        })
+                                        setData('message', e.target.value)
                                     }
-                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none"
-                                    placeholder="Detail anomalous observations..."
+                                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm"
+                                    placeholder="Write your message..."
                                 />
+
+                                {errors.message && (
+                                    <p className="mt-1 text-sm text-red-500">
+                                        {errors.message}
+                                    </p>
+                                )}
                             </div>
+
                             <button
                                 type="submit"
-                                className="w-full rounded-xl bg-emerald-600 px-6 py-4 font-bold text-white shadow-md transition-all hover:bg-emerald-700 active:scale-[0.99]"
+                                disabled={processing}
+                                className="w-full rounded-xl bg-emerald-600 px-6 py-4 font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                             >
-                                Send Secure Message
+                                {processing
+                                    ? 'Sending...'
+                                    : 'Send Secure Message'}
                             </button>
                         </form>
                     </motion.div>
@@ -719,6 +1067,145 @@ export default function Home() {
                         </p>
                     </div>
                 </footer>
+
+                {/* DOCUMENTATION MODAL */}
+
+                <AnimatePresence>
+                    {showDocumentation && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setShowDocumentation(false)}
+                            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                        >
+                            <motion.div
+                                initial={{ scale: 0.9, opacity: 0, y: 40 }}
+                                animate={{ scale: 1, opacity: 1, y: 0 }}
+                                exit={{ scale: 0.9, opacity: 0, y: 40 }}
+                                transition={{ duration: 0.35 }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white shadow-[0_20px_80px_rgba(0,0,0,.35)]"
+                            >
+                                {/* HEADER */}
+                                <div className="bg-gradient-to-r from-emerald-700 via-green-600 to-emerald-500 px-8 py-5 text-white">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h2 className="text-3xl font-bold">
+                                                📄 System Documentation
+                                            </h2>
+
+                                            <p className="mt-1 text-sm text-emerald-100">
+                                                Livestock Health Management
+                                                System User Guide
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            onClick={() =>
+                                                setShowDocumentation(false)
+                                            }
+                                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 transition hover:rotate-90 hover:bg-red-500"
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* BODY */}
+                                <div className="flex-1 space-y-6 overflow-y-auto bg-slate-50 p-8">
+                                    <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+                                        <h3 className="mb-3 text-xl font-bold text-emerald-700">
+                                            🐄 About System
+                                        </h3>
+
+                                        <p className="leading-8 text-gray-600">
+                                            The Livestock Health Management
+                                            System helps veterinarians, farmers
+                                            and researchers diagnose diseases,
+                                            manage symptoms, recommend
+                                            treatments, monitor livestock health
+                                            and improve farm productivity.
+                                        </p>
+                                    </div>
+
+                                    <div className="grid gap-6 md:grid-cols-2">
+                                        <div className="rounded-2xl bg-emerald-50 p-6 shadow-sm">
+                                            <h3 className="mb-4 text-lg font-bold text-emerald-700">
+                                                🚀 Features
+                                            </h3>
+
+                                            <ul className="space-y-3 text-gray-700">
+                                                <li>✅ Disease Diagnosis</li>
+                                                <li>✅ Symptom Management</li>
+                                                <li>
+                                                    ✅ Treatment Recommendation
+                                                </li>
+                                                <li>✅ Medicine & Dosage</li>
+                                                <li>
+                                                    ✅ Veterinary Consultation
+                                                </li>
+                                                <li>✅ Livestock Monitoring</li>
+                                            </ul>
+                                        </div>
+
+                                        <div className="rounded-2xl bg-blue-50 p-6 shadow-sm">
+                                            <h3 className="mb-4 text-lg font-bold text-blue-700">
+                                                📖 User Guide
+                                            </h3>
+
+                                            <ol className="space-y-3 text-gray-700">
+                                                <li>
+                                                    1. Login to your account.
+                                                </li>
+                                                <li>
+                                                    2. Select livestock disease.
+                                                </li>
+                                                <li>3. Review symptoms.</li>
+                                                <li>4. View treatments.</li>
+                                                <li>5. Follow dosage.</li>
+                                                <li>6. Contact admin.</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+
+                                    <div className="rounded-2xl border border-yellow-200 bg-yellow-50 p-6">
+                                        <h3 className="mb-3 text-lg font-bold text-yellow-700">
+                                            ⚠ Important Notice
+                                        </h3>
+
+                                        <p className="leading-8 text-gray-700">
+                                            This system provides veterinary
+                                            guidance only. Always consult a
+                                            licensed veterinarian before
+                                            administering medicines or
+                                            treatments.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* FOOTER */}
+                                <div className="border-t bg-white px-8 py-5">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-sm text-gray-500">
+                                            Version 1.0 • Livestock Health
+                                            Management System
+                                        </span>
+
+                                        <button
+                                            onClick={() =>
+                                                setShowDocumentation(false)
+                                            }
+                                            className="rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-6 py-3 font-semibold text-white shadow-lg transition hover:scale-105"
+                                        >
+                                            Close Documentation
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </>
     );

@@ -1,4 +1,7 @@
-import { Link, router, usePage } from '@inertiajs/react';
+
+import { Head, Link, router, usePage } from '@inertiajs/react';
+
+import TreatmentController, { create } from '@/actions/App/Http/Controllers/TreatmentController';
 
 type Treatment = {
     id: number;
@@ -65,12 +68,14 @@ export default function Index() {
     };
 
     return (
+        <>
+        <Head title="প্রেসক্রিপশন" />
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 p-6 md:p-10">
             {/* HEADER */}
             <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-800">
-                        🐄 Cattle Treatment Records
+                         প্রেসক্রিপশন (Prescription) Records
                     </h1>
                     <p className="text-gray-500">
                         Manage disease diagnosis & treatments
@@ -78,16 +83,18 @@ export default function Index() {
                 </div>
 
                 <Link
-                    href="/treatments/create"
+                    href={create.url()}
                     className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-md transition hover:scale-105 hover:bg-blue-700"
                 >
-                    + Add Treatment
+                    + প্রেসক্রিপশন
                 </Link>
             </div>
 
             {/* TABLE CARD */}
             <div className="overflow-hidden rounded-2xl border bg-white shadow-xl">
                 <div className="overflow-x-auto">
+                  
+                   
                     <table className="min-w-full text-left text-sm">
                         {/* HEADER */}
                         <thead className="bg-gray-100 text-xs tracking-wider text-gray-700 uppercase">
@@ -110,6 +117,8 @@ export default function Index() {
                                 </th>
                             </tr>
                         </thead>
+
+                       
 
                         {/* BODY */}
                         <tbody>
@@ -232,5 +241,15 @@ export default function Index() {
                 </div>
             )}
         </div>
+        </>
     );
 }
+
+Index.layout = {
+    breadcrumbs: [
+        {
+            title: 'প্রেসক্রিপশন (Prescription)',
+            href: TreatmentController.index,
+        },
+    ],
+};

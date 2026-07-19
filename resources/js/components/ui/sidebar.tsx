@@ -187,7 +187,14 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+          className={cn(
+    "w-[280px] max-w-[85vw] p-0",
+        "bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950",
+        "text-slate-100",
+        "border-r border-slate-700/40",
+        "shadow-2xl",
+        "[&>button]:hidden"
+)}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -235,12 +242,23 @@ function Sidebar({
         )}
         {...props}
       >
-        <div
-          data-sidebar="sidebar"
-          className="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm"
-        >
-          {children}
-        </div>
+
+        {/* sidebar customize */}
+       <div
+    data-sidebar="sidebar"
+    className={cn(
+        "flex h-full w-full flex-col",
+        "bg-slate-900",
+        "text-white",
+        "border-r border-slate-700",
+        "shadow-2xl",
+        "group-data-[variant=floating]:rounded-xl",
+        "group-data-[variant=floating]:border",
+        "group-data-[variant=floating]:border-slate-700"
+    )}
+>
+    {children}
+</div>
       </div>
     </div>
   )

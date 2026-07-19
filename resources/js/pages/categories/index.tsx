@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 
 type Category = {
   id: number;
@@ -22,6 +22,7 @@ export default function CategoriesIndex() {
 
   return (
     <div className="p-4 md:p-8">
+      <Head title="ক্যাটাগরিসমূহ" />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold">Categories</h1>
         <Link

@@ -22,7 +22,7 @@ Route::name('api.')->group(function () {
     Route::prefix('v1')->name('v1.')->group(function () {
         
         // Public V1 Routes
-        Route::apiResource('posts', PostController::class)->except(['store']);
+        //Route::apiResource('posts', PostController::class)->except(['store']);
         
         // Explicit News JSON:API Endpoints
         Route::get('/news', [NewsController::class, 'index'])->name('news.index');
@@ -30,15 +30,15 @@ Route::name('api.')->group(function () {
         Route::get('/news/{news}', [NewsController::class, 'show'])->name('news.show');
 
         // Authenticated V1 Routes
-        Route::middleware('auth:sanctum')->group(function () {
-            Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
-        });
+        // Route::middleware('auth:sanctum')->group(function () {
+        //     Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
+        // });
         
     });
 
     // ==================== VERSION 2 (V2) ROUTES ====================
     Route::prefix('v2')->name('v2.')->group(function () {
-        Route::apiResource('posts', PostController::class); 
+       // Route::apiResource('posts', PostController::class); 
     });
 
     // ==================== GLOBAL RESOURCE ROUTES ====================
@@ -60,5 +60,16 @@ Route::prefix('v1')
         Route::apiResource(
             'books',
             BookController::class
+        );
+    });
+
+
+    Route::prefix('v1')
+    ->name('api.')
+    ->group(function () {
+
+        Route::apiResource(
+            'news',
+            NewsController::class
         );
     });

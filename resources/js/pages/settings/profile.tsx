@@ -25,106 +25,186 @@ export default function Profile({
     const { auth } = usePage<PageProps>().props;
 
     return (
-        <>
-            <Head title="Profile settings" />
+      <>
+    <Head title="Profile Settings" />
 
-            <h1 className="sr-only">Profile settings</h1>
+    <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
 
-            <div className="space-y-6">
+        {/* Header */}
+        <div className="mb-8 rounded-3xl bg-gradient-to-r from-emerald-600 via-green-500 to-teal-500 p-8 text-white shadow-2xl">
+
+            <div className="flex flex-col items-center gap-6 md:flex-row">
+
+                {/* Avatar */}
+                <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white/30 bg-white/20 text-5xl font-bold backdrop-blur">
+                    {auth.user.name.charAt(0).toUpperCase()}
+                </div>
+
+                <div className="flex-1 text-center md:text-left">
+                    <h1 className="text-4xl font-bold">
+                        Profile Settings
+                    </h1>
+
+                    <p className="mt-3 max-w-2xl text-emerald-100">
+                        Update your personal information, email address and
+                        account preferences securely.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        {/* Main Card */}
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+
+            <div className="border-b bg-slate-50 px-8 py-6">
+
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title="Personal Information"
+                    description="Keep your profile information accurate and up to date."
                 />
+
+            </div>
+
+            <div className="p-8">
 
                 <Form
                     {...ProfileController.update.form()}
                     options={{
                         preserveScroll: true,
                     }}
-                    className="space-y-6"
+                    className="space-y-8"
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+
+                            {/* Name */}
+                            <div>
+
+                                <Label
+                                    htmlFor="name"
+                                    className="mb-2 block text-sm font-semibold text-slate-700"
+                                >
+                                    Full Name
+                                </Label>
 
                                 <Input
                                     id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
                                     name="name"
+                                    defaultValue={auth.user.name}
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder="Enter your full name"
+                                    className="h-12 rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-200"
                                 />
 
                                 <InputError
                                     className="mt-2"
                                     message={errors.name}
                                 />
+
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                            {/* Email */}
+                            <div>
+
+                                <Label
+                                    htmlFor="email"
+                                    className="mb-2 block text-sm font-semibold text-slate-700"
+                                >
+                                    Email Address
+                                </Label>
 
                                 <Input
                                     id="email"
                                     type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
                                     name="email"
+                                    defaultValue={auth.user.email}
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder="example@email.com"
+                                    className="h-12 rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-200"
                                 />
 
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
                                 />
+
                             </div>
 
+                            {/* Email Verification */}
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
+
+                                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+
+                                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                                            <div>
+
+                                                <h3 className="font-semibold text-amber-800">
+                                                    Email Verification Required
+                                                </h3>
+
+                                                <p className="mt-1 text-sm text-amber-700">
+                                                    Your email address has not been verified yet.
+                                                </p>
+
+                                            </div>
+
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                className="rounded-xl bg-amber-500 px-5 py-2.5 font-medium text-white transition hover:bg-amber-600"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                Resend Verification
                                             </Link>
-                                        </p>
 
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
+                                        </div>
+
+                                        {status === "verification-link-sent" && (
+                                            <div className="mt-4 rounded-xl border border-green-200 bg-green-100 px-4 py-3 text-sm font-medium text-green-700">
+                                                ✅ Verification email sent successfully.
                                             </div>
                                         )}
+
                                     </div>
+
                                 )}
 
-                            <div className="flex items-center gap-4">
+                            {/* Save Button */}
+                            <div className="flex flex-col-reverse gap-4 border-t pt-6 sm:flex-row sm:justify-end">
+
                                 <Button
                                     disabled={processing}
                                     data-test="update-profile-button"
+                                    className="h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 px-8 text-base font-semibold shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-emerald-300/50"
                                 >
-                                    Save
+                                    {processing
+                                        ? "Saving..."
+                                        : "💾 Save Changes"}
                                 </Button>
+
                             </div>
+
                         </>
                     )}
                 </Form>
+
             </div>
 
+        </div>
+
+        {/* Delete Account */}
+        <div className="mt-10">
             <DeleteUser />
-        </>
+        </div>
+
+    </div>
+</>
     );
 }
 

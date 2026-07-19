@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 type Treatment = {
     id: number;
@@ -25,6 +25,7 @@ export default function Show() {
 
     return (
         <div className="min-h-screen bg-slate-100">
+            <Head title="প্রেসক্রিপশন (Prescription)" />
             <div className="mx-auto max-w-6xl p-4 md:p-8">
                 {/* HERO HEADER */}
                 <div className="mb-8 rounded-3xl bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white shadow-xl">

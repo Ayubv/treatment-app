@@ -2,99 +2,419 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePostRequest;
-use App\Http\Resources\PostResource;
 use App\Models\Post;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
+use App\Models\PostShare;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use Spatie\QueryBuilder\QueryBuilder;
 
 class PostController extends Controller
 {
     /**
-     * Display a listing of the posts.
+     * Display a listing of posts.
      */
     public function index()
     {
-        // FIXED: Using a clean flat array avoids the Spatie TypeError completely
-       
-//    $posts = QueryBuilder::for(Post::class)
-//         ->allowedFilters('user_id', 'title', 'content') 
-//         ->allowedIncludes('user') 
-//         ->get();
+        /*
+        |--------------------------------------------------------------------------
+        | Original Posts
+        |--------------------------------------------------------------------------
+        */
 
-//     return PostResource::collection($posts);
+        $posts = Post::with([
+            'user',
+            'media',
+            'comments' => function ($query) {
+                $query->whereNull('parent_id')
+                    ->with([
+                        'user',
+                        'replies.user',
+                    ])
+                    ->latest();
+            },
+            'shares',
+        ])
+            ->withCount([
+                'likes',
+                'comments',
+                'shares',
+            ])
+            ->latest()
+            ->get()
+            ->map(function ($post) {
+
+                return [
+                    'type' => 'post',
+                    'created_at' => $post->created_at,
+                    'data' => $post,
+                ];
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Shared Posts
+        |--------------------------------------------------------------------------
+        */
+
+        $sharedPosts = PostShare::with([
+            'user',
+
+            'post.user',
+            'post.media',
+
+            // Likes on shared post
+            'likes.user',
+
+            // Comments on shared post
+            'comments' => function ($query) {
+                $query->whereNull('parent_id')
+                    ->with([
+                        'user',
+                        'likes.user',
+                        'replies.user',
+                        'replies.likes.user',
+                    ])
+                    ->latest();
+            },
+        ])
+            ->withCount([
+                'likes',
+                'comments',
+            ])
+            ->latest()
+            ->get()
+            ->map(function ($share) {
+
+                return [
+                    'type' => 'share',
+
+                    'created_at' => $share->created_at,
+
+                    'data' => [
+
+                        'id' => $share->id,
+
+                        'user' => $share->user,
+
+                        'message' => $share->message,
+
+                        'share_type' => $share->share_type,
+
+                        // Facebook share statistics
+                        'likes_count' => $share->likes_count,
+
+                        'comments_count' => $share->comments_count,
+
+                        'is_liked' => $share->likes
+                            ->contains('user_id', Auth::id()),
+
+                        // Share comments
+                        'comments' => $share->comments,
+
+                        // Original post
+                        'post' => $share->post,
+                    ],
+                ];
+            });
 
 
-$posts = QueryBuilder::for(Post::class)
-    ->allowedFilters('user_id', 'title', 'content') 
-    ->allowedIncludes('user') 
-    ->get();
+        /*
+        |--------------------------------------------------------------------------
+        | Merge Timeline
+        |--------------------------------------------------------------------------
+        */
 
-return Inertia::render('posts/index', [
-    'posts' => PostResource::collection($posts),
-]);
+        $feed = $posts
+            ->merge($sharedPosts)
+            ->sortByDesc('created_at')
+            ->values();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Logged User Activity
+        |--------------------------------------------------------------------------
+        */
+        //dd($feed->take(3));
+        $user = User::withCount([
+            'posts',
+            'likes',
+            'sharedPosts',
+        ])->findOrFail(Auth::id());
 
+        return Inertia::render('posts/index', [
 
+            'feed' => $feed,
 
+            'activity' => [
 
+                'posts' =>
+                $user->posts_count +
+                    $user->shared_posts_count,
+
+                'likes' => $user->likes_count,
+
+                'shares' => $user->shared_posts_count,
+
+            ],
+
+        ]);
     }
 
+
+// My post
+
+// public function myPosts()
+// {
+//     $userId = Auth::id();
+
+//     // Fetch only posts by the logged-in user
+//     $posts = Post::where('user_id', $userId)
+//         ->with(['user', 'media', 'comments.user', 'comments.replies.user', 'shares'])
+//         ->withCount(['likes', 'comments', 'shares'])
+//         ->latest()
+//         ->paginate(10);
+
+//     // Reuse the same user activity counts for the profile sidebar
+//     $user = User::withCount(['posts', 'likes', 'shares'])->find($userId);
+
+//     return Inertia::render('posts/MyPosts', [
+//         'posts'    => $posts,
+//         'activity' => [
+//             'posts'  => $user->posts_count,
+//             'likes'  => $user->likes_count,
+//             'shares' => $user->shares_count,
+//         ],
+//     ]);
+// }
+
+
+
+
+
+
+
+
+
+
+
     /**
-     * Store a newly created post in storage.
+     * Show the create form.
      */
-    public function store(StorePostRequest $request): PostResource
+    public function create()
     {
-        // Safe data extraction based on your nested JSON:API request payload
-        $validatedData = $request->validated();
-        $attributes = $validatedData['data']['attributes'] ?? $validatedData;
-        
-        // Assign the authenticated user ID safely
-        $attributes['user_id'] = Auth::id() ?: $request->user()?->id;
-
-        $post = Post::create($attributes);
-
-        return new PostResource($post->load('user'));
+        return Inertia::render('posts/create');
     }
 
     /**
-     * Display the specified post.
+     * Store a new post.
      */
-    public function show(Post $post): PostResource
+    public function store(Request $request)
     {
-        // FIXED: Changed parameter from 'int $id' to 'Post $post' to leverage Laravel Route Model Binding.
-        // Then passed it into Spatie's QueryBuilder to support '?include=user' queries cleanly.
-        $singlePost = QueryBuilder::for(Post::class)
-           ->allowedIncludes(...['user']) // 
-            ->findOrFail($post->id);
 
-        return new PostResource($singlePost);
+        //dd($request->all(), $request->file());
+
+
+
+        $userId = Auth::id();
+
+        $validated = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'content' => ['nullable', 'string'],
+            'type' => ['required', 'in:text,photo,video,live,reel'],
+            'visibility' => ['required'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'is_live' => ['nullable', 'boolean'],
+            'is_reel' => ['nullable', 'boolean'],
+
+            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'video' => [
+                'nullable',
+                'file',
+                'mimes:mp4,mov,avi,webm,mkv',
+                'max:102400',
+            ],
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+
+            $post = Post::create([
+                'user_id'    => $userId,
+                'title'      => $validated['title'] ?? null,
+                'content'    => $validated['content'] ?? null,
+                'type'       => $validated['type'],
+                'visibility' => $validated['visibility'],
+                'location'   => $validated['location'] ?? null,
+                'is_live'    => $validated['is_live'] ?? false,
+                'is_reel'    => $validated['is_reel'] ?? false,
+            ]);
+
+            /*
+        |--------------------------------------------------------------------------
+        | Upload Images
+        |--------------------------------------------------------------------------
+        */
+
+            if ($request->hasFile('images')) {
+
+                foreach ($request->file('images') as $image) {
+
+                    $path = $image->storeAs(
+                        'posts/images',
+                        time() . '_' . $image->getClientOriginalName(),
+                        'public'
+                    );
+                    //dd($path);
+
+
+                    $media = $post->media()->create([
+                        'type'          => 'image',
+                        'file'          => $path,
+                        'original_name' => $image->getClientOriginalName(),
+                        'size'          => $image->getSize(),
+                        'mime_type'     => $image->getMimeType(),
+                    ]);
+
+                    ($media);
+                }
+            }
+
+            /*
+        |--------------------------------------------------------------------------
+        | Upload Video
+        |--------------------------------------------------------------------------
+        */
+
+
+            if ($request->hasFile('video')) {
+
+                $video = $request->file('video');
+
+                //$path = $video->store('posts/videos', 'public');
+                //dd($path);
+
+                $filename = time() . '_' . $video->getClientOriginalName();
+
+                $path = $video->storeAs(
+                    'posts/videos',
+                    $filename,
+                    'public'
+                );
+
+                $post->media()->create([
+                    'type'          => 'video',
+                    'file'          => $path,
+                    'original_name' => $video->getClientOriginalName(),
+                    'size'          => $video->getSize(),
+                    'mime_type'     => $video->getMimeType(),
+                    'thumbnail'     => null,
+                ]);
+            }
+
+
+
+
+            DB::commit();
+
+            $post->load([
+                'user',
+                'media',
+            ]);
+
+            $post->loadCount([
+                'likes',
+                'comments',
+                'shares',
+            ]);
+
+            $post->is_liked = false;
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'post' => [
+                    'type' => 'post',
+                    'created_at' => $post->created_at,
+                    'data' => $post,
+                ],
+            ]);
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return back()->withErrors([
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
+
+
+
+
     /**
-     * Update the specified post in storage.
+     * Display a single post.
      */
-    public function update(StorePostRequest $request, Post $post): PostResource
+    public function show(Post $post)
     {
-        $validatedData = $request->validated();
-        $attributes = $validatedData['data']['attributes'] ?? $validatedData;
-        
-        $post->update($attributes);
+        $post->load([
+            'user',
+            'media',
+            'likes',
+            'comments.user',
+            'shares',
+        ]);
 
-        return new PostResource($post->load('user'));
+        return Inertia::render('posts/show', [
+            'post' => $post,
+        ]);
     }
 
     /**
-     * Remove the specified post from storage.
+     * Show edit form.
      */
-    public function destroy(Post $post): Response
+    public function edit(Post $post)
+    {
+        return Inertia::render('posts/edit', [
+            'post' => $post,
+        ]);
+    }
+
+    /**
+     * Update post.
+     */
+    public function update(Request $request, Post $post)
+    {
+        $validated = $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'content' => ['nullable', 'string'],
+            'type' => ['required'],
+            'visibility' => ['required'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'is_live' => ['boolean'],
+            'is_reel' => ['boolean'],
+        ]);
+
+        $post->update($validated);
+
+        return redirect()
+            ->route('posts.index')
+            ->with('success', 'Post updated successfully.');
+    }
+
+    /**
+     * Delete post.
+     */
+    public function destroy(Post $post)
     {
         $post->delete();
 
-        return response()->noContent(); 
+        return redirect()
+            ->route('posts.index')
+            ->with('success', 'Post deleted successfully.');
     }
 }

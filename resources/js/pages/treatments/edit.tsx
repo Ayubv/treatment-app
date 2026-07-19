@@ -1,4 +1,4 @@
-import { Form, usePage} from '@inertiajs/react';
+import { Form, Head, usePage} from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import TreatmentController from '@/actions/App/Http/Controllers/TreatmentController';
@@ -28,6 +28,7 @@ export default function Edit() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 px-4 py-10">
+            <Head title="প্রেসক্রিপশন (Prescription)" />
             <div className="mx-auto max-w-3xl">
                 {/* HEADER */}
 
@@ -303,3 +304,11 @@ function Field({
         </div>
     );
 }
+Edit.layout = {
+    breadcrumbs: [
+        {
+            title: 'পরিবর্তন সংরক্ষণ করুন',
+            href: TreatmentController.edit,
+        },
+    ],
+};

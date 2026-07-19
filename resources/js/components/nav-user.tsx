@@ -32,11 +32,22 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
                             data-test="sidebar-menu-button"
+                            className="
+                                group
+                                rounded-xl
+                                text-white
+                                transition-all
+                                duration-200
+                                hover:bg-slate-800
+                                hover:text-white
+                                data-[state=open]:bg-slate-800
+                                data-[state=open]:text-white
+                            "
                         >
                             <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+
+                            <ChevronsUpDown className="ml-auto h-4 w-4 text-slate-300 transition group-hover:text-white" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
 

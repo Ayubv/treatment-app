@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import { useState } from "react";
 
 export default function CategoriesCreate() {
@@ -36,6 +36,7 @@ export default function CategoriesCreate() {
 
   return (
     <div className="p-4 md:p-8 max-w-2xl mx-auto">
+      <Head title="ক্যাটাগরিসমূহ" />
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Create Category</h1>
         <p className="text-gray-600">Add a new category to your system</p>

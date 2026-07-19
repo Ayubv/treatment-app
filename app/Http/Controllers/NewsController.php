@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreNewsRequest;
 use App\Http\Resources\V1\NewsResource; // Adjust path if your resource is in a different folder
 use App\Models\News;
+use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,55 +18,95 @@ class NewsController extends Controller
     public function index()
     {
 
-$news = QueryBuilder::for(News::class)
-        ->where('status', 'published')
-        ->paginate(20);
+// $news = QueryBuilder::for(News::class)
+//         ->where('status', 'published')
+//         ->paginate(20);
 
-    return Inertia::render('news/index', [
-        'news' => NewsResource::collection($news),
-    ]);
+//     return Inertia::render('news/index', [
+//         'news' => NewsResource::collection($news),
+//     ]);
 
        
 
 
-// $news = QueryBuilder::for(News::class)
-//     ->allowedFilters(
-//         'title', 
-//         'status', 
-//         \Spatie\QueryBuilder\AllowedFilter::exact('id')
-//     )
-//     ->allowedSorts('id', 'title', 'published_at', 'created_at')
-//     ->allowedIncludes('author')
-//     ->where('status', 'published')
-//     ->paginate(request()->query('page', 20))
-//     ->withQueryString();
+$news = QueryBuilder::for(News::class)
+    ->allowedFilters(
+        'title', 
+        'status', 
+        \Spatie\QueryBuilder\AllowedFilter::exact('id')
+    )
+    ->allowedSorts('id', 'title', 'published_at', 'created_at')
+    ->allowedIncludes('author')
+    ->where('status', 'published')
+    ->paginate(request()->query('page', 20))
+    ->withQueryString();
 
 
-//         return NewsResource::collection($news);
+        return NewsResource::collection($news);
+        
     }
 
     public function create()
     {
         return Inertia::render('news/create');
+
+
+
     }
+
+
+
+
+
+
 
    public function store(StoreNewsRequest $request): JsonResponse
     {
-        // 1. Extract validated fields from under data.attributes
-        $attributes = $request->validated('data.attributes');
+        
+        // $attributes = $request->validated('data.attributes');
+        // if ($request->has('data.relationships.author.data.id')) {
+        //     $attributes['author_id'] = $request->validated('data.relationships.author.data.id');
+        // }
+        
+        // $news = News::create($attributes);
+        // return (new NewsResource($news))
+        //     ->response()
+        //     ->setStatusCode(201);
 
-        // 2. Map JSON:API relationship pointer to your database foreign key (author_id)
-        if ($request->has('data.relationships.author.data.id')) {
-            $attributes['author_id'] = $request->validated('data.relationships.author.data.id');
-        }
 
-        // 3. Create the News record
-        $news = News::create($attributes);
+  $validated = $request->validated();
 
-        // 4. Return 201 Created response formatted back into JSON:API specification
-        return (new NewsResource($news))
-            ->response()
-            ->setStatusCode(201);
+    $attributes = data_get($validated, 'data.attributes', []);
+
+    // content fallback
+    $attributes['content'] = $attributes['content'] ?? '';
+
+    // slug auto generate
+    if (empty($attributes['slug']) && !empty($attributes['title'])) {
+        $attributes['slug'] = Str::slug($attributes['title']);
+    }
+
+    // author mapping
+    $authorId = data_get($validated, 'data.relationships.author.data.id');
+
+    if ($authorId) {
+        $attributes['author_id'] = $authorId;
+    }
+
+dd($attributes);
+
+    $news = News::create($attributes);
+
+    return (new NewsResource($news))
+        ->response()
+        ->setStatusCode(201);
+
+
+
+
+
+
+
     }
 
     public function show(News $news)

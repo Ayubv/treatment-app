@@ -10,9 +10,6 @@ return new class extends Migration
     {
         Schema::create('treatment_books', function (Blueprint $table) {
             $table->id();
-          
-
-
             $table->foreignId('disease_id')
                 ->constrained()
                 ->cascadeOnDelete();

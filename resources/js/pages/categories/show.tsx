@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 
 type Category = {
   id: number;
@@ -27,6 +27,7 @@ export default function CategoriesShow() {
 
   return (
     <div className="p-4 md:p-8 max-w-3xl mx-auto">
+      <Head title="ক্যাটাগরিসমূহ" />
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">{category.name}</h1>
         <p className="text-gray-600">Category Details</p>

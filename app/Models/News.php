@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['title', 'slug', 'content', 'image_url', 'user_id', 'status', 'published_at'])]
+#[Fillable(['title', 'slug', 'content', 'image_url', 'author_id', 'status', 'published_at'])]
 
 class News extends Model
 {

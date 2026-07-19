@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\BookSeeder;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -50,7 +51,9 @@ class DatabaseSeeder extends Seeder
         BookSeeder::class,
     ]);
 
-
+ $this->call([
+            PermissionSeeder::class,
+        ]);
 
 
     }

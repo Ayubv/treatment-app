@@ -32,7 +32,9 @@ class StoreNewsRequest extends FormRequest
             // Attributes Validation (Derived from your QueryBuilder filters/sorts)
             'data.attributes' => ['required', 'array'],
             'data.attributes.title' => ['required', 'string', 'max:255'],
+            'data.attributes.slug' => ['nullable', 'string'],
             'data.attributes.status' => ['required', 'string', Rule::in(['draft', 'published', 'archived'])],
+            'data.attributes.content' => ['required', 'string'],
             'data.attributes.published_at' => ['nullable', 'date'],
             
             // Relationship Validation (Derived from allowedIncludes('author'))
@@ -54,6 +56,7 @@ class StoreNewsRequest extends FormRequest
             'data.type' => 'resource type',
             'data.attributes.title' => 'title',
             'data.attributes.status' => 'status',
+            'data.attributes.content' => 'content', 
             'data.attributes.published_at' => 'published date',
             'data.relationships.author.data.id' => 'author ID',
         ];

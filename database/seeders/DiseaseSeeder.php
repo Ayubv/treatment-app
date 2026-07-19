@@ -398,7 +398,10 @@ class DiseaseSeeder extends Seeder
                             'ibr' => "English: Caused by Bovine Herpesvirus-1 (BoHV-1).\nবাংলা: হারপিস ভাইরাস দ্বারা শ্বাসতন্ত্র আক্রান্ত হয়।",
 
                             'rinderpest' => "English: Caused by morbillivirus (eradicated disease).\nবাংলা: মরবিলিভাইরাস দ্বারা সৃষ্ট (বর্তমানে নির্মূল)।",
+                            'parainfluenza_3_infection' => 'Parainfluenza-3 Virus (PI3V) দ্বারা এই রোগ হয়। আক্রান্ত পশুর শ্বাসতন্ত্রের স্রাব, কাশি, হাঁচি এবং সরাসরি সংস্পর্শের মাধ্যমে ভাইরাস ছড়িয়ে পড়ে।',
 
+
+                            
 
                             //  Toxicological Diseases
                             'urea_poisoning' => "English: Excess urea intake leading to ammonia toxicity.\nবাংলা: অতিরিক্ত ইউরিয়া খেলে অ্যামোনিয়া বিষক্রিয়া।",
@@ -461,6 +464,7 @@ class DiseaseSeeder extends Seeder
 
                             'rinderpest' => "English: Disease eradicated globally.\nবাংলা: এটি বিশ্বব্যাপী নির্মূল হয়েছে।",
 
+                            'parainfluenza_3_infection' => 'আক্রান্ত পশুকে আলাদা রাখুন, পর্যাপ্ত বিশ্রাম ও পরিষ্কার পরিবেশ নিশ্চিত করুন। সেকেন্ডারি ব্যাকটেরিয়াল সংক্রমণ প্রতিরোধে পশুচিকিৎসকের পরামর্শ অনুযায়ী চিকিৎসা দিন। নিয়মিত টিকাদান, সঠিক বায়ুচলাচল এবং বায়োসিকিউরিটি ব্যবস্থা অনুসরণ করলে PI3 সংক্রমণের ঝুঁকি কমানো যায়।',
 
                             //  Bacterial Diseases
                             'anthrax' => "English: Immediate isolation and veterinary care.\nবাংলা: দ্রুত আলাদা করে চিকিৎসা নিন।",
